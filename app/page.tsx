@@ -243,6 +243,11 @@ function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
                 onMouseLeave={(e) => { e.currentTarget.style.color = C.textSub; e.currentTarget.style.background = "transparent"; }}
               >{s}</a>
             ))}
+            <a href="/systems"
+              style={{ color: C.textSub, fontSize: 14, fontWeight: 500, padding: "5px 11px", borderRadius: 7, textDecoration: "none", transition: "color 0.15s, background 0.15s" }}
+              onMouseEnter={(e) => { e.currentTarget.style.color = C.text; e.currentTarget.style.background = C.bgCard; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = C.textSub; e.currentTarget.style.background = "transparent"; }}
+            >systems</a>
             <a href="https://medium.com/@harshkasana05" target="_blank" rel="noopener noreferrer"
               style={{ color: C.textSub, fontSize: 14, fontWeight: 500, padding: "5px 11px", borderRadius: 7, textDecoration: "none", transition: "color 0.15s, background 0.15s", display: "flex", alignItems: "center", gap: 5 }}
               onMouseEnter={(e) => { e.currentTarget.style.color = C.text; e.currentTarget.style.background = C.bgCard; }}
@@ -300,6 +305,8 @@ function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
           { label: "teaching",    href: "#teaching"    },
           { label: "about",       href: "#about"       },
           { label: "journey",     href: "#journey"     },
+          { label: "systems",     href: "/systems"     },
+          { label: "fractional",  href: "/fractional"  },
           { label: "writing",  href: "https://medium.com/@harshkasana05", external: true },
         ].map(({ label, href, external }) => (
           <a key={label} href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}
@@ -1080,6 +1087,8 @@ function buildCmdItems(resumeHref: string): CmdItem[] {
     target: `#project-${p.id}`,
   }));
   const links: CmdItem[] = [
+    { id: "link-systems",  label: "Systems",        hint: "/systems",                                     group: "Links", Icon: Wrench,   kind: "external", href: "/systems" },
+    { id: "link-fractional", label: "Fractional work", hint: "/fractional",                              group: "Links", Icon: Briefcase, kind: "external", href: "/fractional" },
     { id: "link-resume",   label: "Resume (PDF)",   hint: "/resume",                                      group: "Links", Icon: FileText, kind: "external", href: resumeHref },
     { id: "link-email",    label: "Email",          hint: "harshkasana05@gmail.com",                      group: "Links", Icon: Mail,     kind: "external", href: "mailto:harshkasana05@gmail.com" },
     { id: "link-github",   label: "GitHub",         hint: "@harshkas4na",                                 group: "Links", Icon: Github,   kind: "external", href: "https://github.com/harshkas4na" },
@@ -1614,6 +1623,10 @@ export default function Portfolio() {
             >
               <Mail size={14} /> harshkasana05@gmail.com
             </a>
+            <p style={{ fontSize: 13, color: C.textMuted, margin: "16px 0 0", lineHeight: 1.6 }}>
+              Fractional, 15-20 hours a week? See <a href="/fractional" style={{ color: C.textSub }}>what that looks like</a>.
+              The tools I run for myself, with numbers, are on the <a href="/systems" style={{ color: C.textSub }}>Systems page</a>.
+            </p>
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>

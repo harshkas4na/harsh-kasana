@@ -856,10 +856,17 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
 // ─── timeline ─────────────────────────────────────────────────────────────────
 export const TIMELINE = [
   {
+    title: "Forward Deployed Engineer",
+    org: "A US B2B SaaS startup (customer intelligence)",
+    date: "Aug 2026 — present",
+    active: true,
+    desc: "Agents and integrations built inside enterprise customers' own tools, and backend code in a large Go and TypeScript product. Open to one disclosed part-time engagement alongside it: see /fractional.",
+  },
+  {
     title: "Building independently — Go, cloud infra & systems",
     org: "Self-directed",
-    date: "Jun 2026 — present",
-    active: true,
+    date: "Jun 2026 — Aug 2026",
+    active: false,
     desc: "Going deep on Go and cloud by rebuilding hard systems from scratch — a Terraform engine (light-tf), Git, and containerized Go services — and teaching what I learn through videos and technical threads.",
   },
   {
