@@ -37,15 +37,15 @@ type SystemEntry = {
 
 const SYSTEMS: SystemEntry[] = [
   {
-    name: "screen-tutor",
+    name: "screen-tutor (Buddy)",
     tagline: "A voice that watches my screen, explains it, and points at what it is talking about.",
     body:
-      "The model never gets a move-the-cursor tool. It appends one text tag to its spoken answer and the host parses it with a single regex; on a structured surface the coordinate becomes an element id, which is what stops a pointer being hallucinated. I measured three architectures before keeping one, and the whole loop now runs locally: a streaming ASR ear, a long-lived headless Claude process, a neural TTS on the Neural Engine. The silence after a question is covered by a resident small model that speaks a six-word acknowledgement and is guarded so it can never state a fact, a promise or a number. An end-of-turn model replaced the fixed silence timeout, so a finished question is answered at once and a sentence that stopped on \"the\" is held. Evaluated without me in the room: a harness drives it with typed turns and a silent fake device, which is what caught every answer starting at exactly 2.2 s.",
+      "The model never gets a move-the-cursor tool. It appends one text tag to its spoken answer and the host parses it with a single regex; on a structured surface the coordinate becomes an element id, which is what stops a pointer being hallucinated. I measured three architectures before keeping one, and the whole loop now runs locally: a streaming ASR ear, a long-lived headless Claude process, a neural TTS on the Neural Engine. The silence after a question is covered by a resident small model that speaks a six-word acknowledgement and is guarded so it can never state a fact, a promise or a number. An end-of-turn model replaced the fixed silence timeout, so a finished question is answered at once and a sentence that stopped on \"the\" is held. Evaluated without me in the room: a harness drives it with typed turns and a silent fake device, which is what caught every answer starting at exactly 2.2 s. Since November it is Buddy, the voice front door to my other tools: it reads other agents' session logs, switches repo by voice with a tool set the server enforces, and directs product demos end to end (performs the run, records with the mic, derives zooms from the real targets, splices a retake). Every new reach is limited in code, not only in the prompt: its hands cannot press Post on X, client facts are refused before they are queued, and self-repair commits only when its tests pass.",
     metrics: [
       { value: "p50 906 ms", label: "opener, vs 2.7 s fresh process" },
       { value: "1.4-1.6 s", label: "first word after I stop, from 2.4-3.3 s" },
       { value: "0.14-0.3 s", label: "TTS per clause, warm" },
-      { value: "600+", label: "tests" },
+      { value: "1100+", label: "tests" },
     ],
     stack: ["Node", "Swift", "Python", "Parakeet", "Kokoro-82M", "Claude Code headless"],
   },

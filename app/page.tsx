@@ -6,7 +6,7 @@ import {
   Github, Linkedin, Twitter, Mail, ExternalLink, ArrowUpRight,
   ChevronDown, MapPin, Briefcase, FileText, BookOpen, X, Menu, Wrench,
   Quote, Target, Maximize2, Play, Search, ArrowRight, Video, MessageSquare,
-  GraduationCap, type LucideIcon,
+  GraduationCap, Lock, type LucideIcon,
 } from "lucide-react";
 import {
   PROJECTS, MORE, TIMELINE, SKILL_PILLARS, SKILL_SUPPORT, PRESS,
@@ -15,6 +15,8 @@ import {
   ROLES, DEFAULT_ROLE,
   type Project, type RoleConfig, type RoleId,
 } from "./data";
+import { BuddyCompanion, BuddyBody } from "./components/Buddy";
+import { BuddyShowcase } from "./components/BuddyShowcase";
 
 // ─── role context ──────────────────────────────────────────────────────────
 // Active role (web3 default / cloud) drives copy, project order, skill order
@@ -148,20 +150,23 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 // Eyebrow + real heading. The tiny mono label alone left the page with no
 // scannable hierarchy — every section now gets an actual title.
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+function SectionHeading({ eyebrow, title, index }: { eyebrow: string; title: string; index?: string }) {
   return (
-    <div style={{ marginBottom: 28 }}>
+    <div style={{ marginBottom: 28, display: "flex", alignItems: "flex-end", gap: 16 }}>
+      {index && <span className="sec-index" aria-hidden="true">{index}</span>}
+      <div>
       <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: C.accent, fontFamily: "ui-monospace, monospace", marginBottom: 8 }}>
         {eyebrow}
       </p>
       <h2 style={{ fontSize: "clamp(24px, 5.5vw, 32px)", fontWeight: 600, color: C.text, margin: 0, letterSpacing: "-0.02em", lineHeight: 1.15, fontFamily: FONT_DISPLAY }}>
         {title}
       </h2>
+      </div>
     </div>
   );
 }
 
-function Divider() { return <div style={{ height: 1, background: C.border }} />; }
+function Divider() { return <div className="divider-v2" />; }
 
 // ─── nav ─────────────────────────────────────────────────────────────────────
 
@@ -222,7 +227,7 @@ function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
     };
   }, [menuOpen]);
 
-  const links = ["projects", "teaching", "about", "journey"] as const;
+  const links = ["buddy", "projects", "teaching", "about", "journey"] as const;
 
   return (
     <>
@@ -299,6 +304,7 @@ function Nav({ onOpenPalette }: { onOpenPalette?: () => void }) {
           <X size={18} />
         </button>
         {[
+          { label: "meet buddy",  href: "#buddy"       },
           { label: "how I build", href: "#how-i-build" },
           { label: "projects",    href: "#projects"    },
           { label: "contracts",   href: "#contracts"   },
@@ -516,8 +522,15 @@ function ProjectCard({ p, i }: { p: Project; i: number }) {
         ref={cardRef}
         id={`project-${p.id}`}
         onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-        className="project-card"
-        style={{ background: hovered ? C.bgCardHover : C.bgCard, border: `1px solid ${hovered ? C.borderHover : C.border}`, borderRadius: 14, marginBottom: 14, transition: "background 0.15s, border-color 0.15s" }}
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+        }}
+        className="project-card spot-card"
+        data-buddy={`${p.name}: ${p.badge}. ${p.live ? "It's live, go click it." : "Open the details for the numbers."}`}
+        data-hovered={hovered ? "true" : "false"}
+        style={{ marginBottom: 14 }}
       >
         <ProjectMedia p={p} />
 
@@ -749,6 +762,53 @@ function RoleToggle({ role, setRole }: { role: RoleId; setRole: (r: RoleId) => v
   );
 }
 
+// ─── hero bits ───────────────────────────────────────────────────────────────
+
+const ROTOR_WORDS = [
+  "DeFi automation",
+  "voice agents that point",
+  "on-device AI",
+  "cross-chain protocols",
+  "tools I use every day",
+  "Go infrastructure",
+];
+
+function WordRotor() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((v) => (v + 1) % ROTOR_WORDS.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+  const prev = (i - 1 + ROTOR_WORDS.length) % ROTOR_WORDS.length;
+  return (
+    <span className="word-rotor" aria-live="polite">
+      {ROTOR_WORDS.map((w, k) => (
+        <span key={w} data-on={k === i} data-out={k === prev} aria-hidden={k !== i}
+          className="shimmer-text" style={{ fontFamily: FONT_DISPLAY, fontStyle: "italic" }}>
+          {w}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Marquee() {
+  const words = [
+    "Solidity", "Reactive Smart Contracts", "Uniswap v4 hooks", "Next.js", "TypeScript", "Go",
+    "Swift", "Core Audio", "Neural Engine", "Claude Code", "MCP", "whisper.cpp", "Kokoro TTS",
+    "node:sqlite FTS5", "Chrome MV3", "Electron", "Foundry", "Solana", "ffmpeg", "Docker", "AWS",
+  ];
+  const row = [...words, ...words];
+  return (
+    <div className="marquee" aria-label="Stack I work in">
+      <div className="marquee-track">
+        {row.map((w, k) => <span key={k} className="marquee-item" aria-hidden={k >= words.length}>{w}</span>)}
+      </div>
+    </div>
+  );
+}
+
 // ─── hero ────────────────────────────────────────────────────────────────────
 
 function Hero({ px, W }: { px: string; W: number }) {
@@ -787,8 +847,15 @@ style={{
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: "clamp(30px, 7.5vw, 52px)", fontWeight: 600, letterSpacing: "-0.025em", color: C.text, margin: "0 0 10px", lineHeight: 1.05, fontFamily: FONT_DISPLAY }}>
-            Harsh Kasana
+            <span className="hero-name" aria-label="Harsh Kasana">
+              {"Harsh Kasana".split("").map((ch, k) => (
+                <span key={k} aria-hidden="true" style={{ animationDelay: `${0.15 + k * 0.045}s`, whiteSpace: "pre" }}>{ch}</span>
+              ))}
+            </span>
           </h1>
+          <p style={{ fontSize: "clamp(18px, 4.6vw, 24px)", color: C.textSub, margin: "0 0 18px", letterSpacing: "-0.01em", lineHeight: 1.3 }}>
+            I build <WordRotor />
+          </p>
 
           <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 16, flexWrap: "wrap" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, color: C.textSub, fontSize: 14 }}>
@@ -816,12 +883,12 @@ style={{
       {/* achievement metrics — stat cards */}
       <div className="hero-stats">
         {[
-          { value: "$15K+", label: "grants & prizes" },
-          { value: "160",   label: "users in 48 hrs" },
-          { value: "4",     label: "press features"  },
-          { value: "6×",    label: "hackathon wins"  },
+          { value: "$15K+", label: "grants & prizes", say: "Grants plus hackathon prizes, REACTOR's $9K grant the biggest." },
+          { value: "160",   label: "users in 48 hrs", say: "Hashtro. 160 users in its first two days." },
+          { value: "4",     label: "press features",  say: "REACTOR, on Chainwire, CryptoSlate and two more." },
+          { value: "7×",    label: "hackathon wins",  say: "Including 1st and 2nd place at the same event." },
         ].map((s) => (
-          <div key={s.label} style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 10, padding: "12px 14px" }}>
+          <div key={s.label} className="stat-card" data-buddy={s.say}>
             <div style={{ fontSize: 20, fontWeight: 700, color: C.accent, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{s.value}</div>
             <div style={{ fontSize: 11, color: C.textMuted, fontFamily: "ui-monospace, monospace", letterSpacing: "0.06em", textTransform: "uppercase", marginTop: 4 }}>{s.label}</div>
           </div>
@@ -830,7 +897,7 @@ style={{
 
       {/* CTAs */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 22 }}>
-        <a href={cfg.resumeHref} target="_blank" rel="noopener noreferrer"
+        <a href={cfg.resumeHref} target="_blank" rel="noopener noreferrer" data-buddy="The one-page version. Everything else is on this page."
           style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 14, fontWeight: 700, color: "#0f0f0f", textDecoration: "none", padding: "10px 20px", borderRadius: 9, background: C.accent, transition: "background 0.15s" }}
           onMouseEnter={(e) => (e.currentTarget.style.background = C.accentText)}
           onMouseLeave={(e) => (e.currentTarget.style.background = C.accent)}
@@ -864,7 +931,7 @@ function ProjectsSection() {
     <>
       <Reveal>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
-          <SectionHeading eyebrow="Work" title="Selected Projects" />
+          <SectionHeading index="02" eyebrow="Work" title="Selected Projects" />
           <span style={{ fontSize: 11, color: C.accent, fontFamily: "ui-monospace, monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 32 }}>
             {cfg.toggleLabel}
           </span>
@@ -878,6 +945,7 @@ function ProjectsSection() {
 // ─── side rails (≥1280px only) ───────────────────────────────────────────────
 
 const RAIL_SECTIONS = [
+  { id: "buddy",       label: "Meet Buddy" },
   { id: "how-i-build", label: "How I Build" },
   { id: "projects",    label: "Projects" },
   { id: "contracts",   label: "Contracts" },
@@ -1068,6 +1136,7 @@ type CmdItem = {
 function buildCmdItems(resumeHref: string): CmdItem[] {
   const sections: CmdItem[] = [
     { id: "nav-top",         label: "Top",          group: "Navigate", Icon: ArrowRight, kind: "anchor", target: "#top" },
+    { id: "nav-buddy",       label: "Meet Buddy",   group: "Navigate", Icon: ArrowRight, kind: "anchor", target: "#buddy", keywords: "screen tutor voice agent" },
     { id: "nav-how-i-build", label: "How I Build",  group: "Navigate", Icon: ArrowRight, kind: "anchor", target: "#how-i-build" },
     { id: "nav-projects",    label: "Projects",     group: "Navigate", Icon: ArrowRight, kind: "anchor", target: "#projects" },
     { id: "nav-contracts",   label: "Contracts",    group: "Navigate", Icon: ArrowRight, kind: "anchor", target: "#contracts" },
@@ -1285,7 +1354,11 @@ export default function Portfolio() {
 
   return (
     <RoleCtx.Provider value={{ cfg, role, setRole }}>
-    <div id="top" style={{ background: C.bg, minHeight: "100vh", color: C.text }}>
+    <div id="top" style={{ minHeight: "100vh", color: C.text }}>
+      <div className="page-bg" aria-hidden="true" />
+      <div className="grain" aria-hidden="true" />
+      <BuddyCompanion />
+      <div className="page-root">
       <CommandPalette open={palette.open} onClose={() => palette.setOpen(false)} />
       <Nav onOpenPalette={() => palette.setOpen(true)} />
       <div className="page-shell">
@@ -1294,6 +1367,8 @@ export default function Portfolio() {
         </aside>
         <div className="page-main">
       <Hero px={px} W={W} />
+
+      <Marquee />
 
       <Divider />
 
@@ -1305,16 +1380,40 @@ export default function Portfolio() {
 
       <Divider />
 
+      {/* ── meet buddy ── */}
+      <section id="buddy" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
+        <Reveal>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 12 }}>
+            <SectionHeading index="00" eyebrow="Now building" title="Meet Buddy" />
+            <span className="private-pill" style={{ marginBottom: 32 }}><Lock size={11} /> private · runs on my Mac</span>
+          </div>
+        </Reveal>
+        <Reveal delay={0.05}>
+          <div style={{ display: "flex", gap: 18, alignItems: "flex-start", margin: "0 0 26px", maxWidth: 680 }}>
+            <div className="buddy-float" style={{ flexShrink: 0 }}><BuddyBody size={52} mood="speak" idPrefix="bsh" /></div>
+            <p style={{ color: C.textSub, fontSize: 16, lineHeight: 1.7, margin: 0 }}>
+              A voice that watches the same screen I do, explains what is on it, and{" "}
+              <span style={{ color: C.text, fontWeight: 600 }}>points at the thing it is talking about</span>.
+              It started as a one-evening probe and became the front door to every tool I run. The little
+              one following your cursor is its real body, borrowed for this page.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={0.1}><BuddyShowcase /></Reveal>
+      </section>
+
+      <Divider />
+
       {/* ── how I build ── */}
       <section id="how-i-build" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
-        <Reveal><SectionHeading eyebrow="Process" title="How I Build" /></Reveal>
+        <Reveal><SectionHeading index="01" eyebrow="Process" title="How I Build" /></Reveal>
         <Reveal delay={0.05}>
           <p style={{ color: C.textSub, fontSize: 16, lineHeight: 1.7, margin: "0 0 28px", maxWidth: 640 }}>
             The path from idea to shipped is the same every time, regardless of stack — contract, web app, desktop binary, or infra:
           </p>
         </Reveal>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 720 }}>
+        <div className="steps-grid">
           {[
             {
               n: "01",
@@ -1342,16 +1441,13 @@ export default function Portfolio() {
             },
           ].map((step, i) => (
             <Reveal key={step.n} delay={0.07 + i * 0.05}>
-              <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
-                <span
-                  style={{
-                    fontSize: 12, fontWeight: 700, color: C.accent,
-                    fontFamily: "ui-monospace, monospace", letterSpacing: "0.08em",
-                    paddingTop: 4, flexShrink: 0, minWidth: 28,
-                  }}
-                >
-                  {step.n}
-                </span>
+              <div className="spot-card step-card" style={{ display: "flex", gap: 16, alignItems: "flex-start", height: "100%" }}
+                onMouseMove={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+                  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+                }}>
+                <span className="step-num" aria-hidden="true">{step.n}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <h3 style={{ fontSize: 16, fontWeight: 700, color: C.text, margin: "0 0 6px", letterSpacing: "-0.01em" }}>
                     {step.title}
@@ -1402,7 +1498,7 @@ export default function Portfolio() {
 
       {/* ── smart contracts written ── */}
       <section id="contracts" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
-        <Reveal><SectionHeading eyebrow="Solidity" title="Contracts I've Written" /></Reveal>
+        <Reveal><SectionHeading index="03" eyebrow="Solidity" title="Contracts I've Written" /></Reveal>
         <Reveal delay={0.05}>
           <p style={{ color: C.textSub, fontSize: 16, lineHeight: 1.7, margin: "0 0 32px", maxWidth: 660 }}>
             Project cards hide the contract work inside them. This is the actual Solidity range —
@@ -1453,7 +1549,7 @@ export default function Portfolio() {
 
       {/* ── teaching / building in public ── */}
       <section id="teaching" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
-        <Reveal><SectionHeading eyebrow="Teaching" title="Building in Public" /></Reveal>
+        <Reveal><SectionHeading index="04" eyebrow="Teaching" title="Building in Public" /></Reveal>
         <Reveal delay={0.05}>
           <p style={{ color: C.textSub, fontSize: 16, lineHeight: 1.7, margin: "0 0 28px", maxWidth: 640 }}>
             I learn hard systems by rebuilding them, then explain what I found — in videos and technical threads.
@@ -1514,7 +1610,7 @@ export default function Portfolio() {
 
       {/* ── about ── */}
       <section id="about" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
-        <Reveal><SectionHeading eyebrow="Background" title="About" /></Reveal>
+        <Reveal><SectionHeading index="05" eyebrow="Background" title="About" /></Reveal>
         <div style={{ maxWidth: 660 }}>
           <Reveal delay={0.07}>
             <p style={{ color: C.textSub, fontSize: 15, lineHeight: 1.85, marginBottom: 18 }}>
@@ -1583,14 +1679,14 @@ export default function Portfolio() {
 
       {/* ── journey ── */}
       <section id="journey" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px}` }}>
-        <Reveal><SectionHeading eyebrow="Timeline" title="Journey" /></Reveal>
+        <Reveal><SectionHeading index="06" eyebrow="Timeline" title="Journey" /></Reveal>
         <div style={{ maxWidth: 640 }}>
           {TIMELINE.map((t, i) => (
             <Reveal key={i} delay={i * 0.08}>
               <div style={{ display: "flex", gap: 20, marginBottom: i < TIMELINE.length - 1 ? 4 : 0 }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
                   <div style={{ width: 10, height: 10, borderRadius: "50%", marginTop: 4, flexShrink: 0, background: t.active ? "#22c55e" : C.border, boxShadow: t.active ? "0 0 0 3px rgba(34,197,94,0.18)" : "none", animation: t.active ? "pulse-dot 2s ease-in-out infinite" : "none" }} />
-                  {i < TIMELINE.length - 1 && <div style={{ width: 1, flex: 1, background: C.border, minHeight: 30, marginTop: 5 }} />}
+                  {i < TIMELINE.length - 1 && <div className="tl-line" style={{ width: 1, flex: 1, minHeight: 30, marginTop: 5 }} />}
                 </div>
                 <div style={{ paddingBottom: i < TIMELINE.length - 1 ? 26 : 0 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "baseline", marginBottom: 3 }}>
@@ -1611,7 +1707,12 @@ export default function Portfolio() {
       {/* ── footer ── */}
       <footer id="contact" style={{ maxWidth: W, margin: "0 auto", padding: `48px ${px} 72px` }}>
         <Reveal>
-          <div style={{ background: C.bgCard, border: `1px solid ${C.border}`, borderRadius: 14, padding: "32px 36px", marginBottom: 32, maxWidth: 600 }}>
+          <div className="spot-card" data-buddy="Write to him directly. He reads every email himself." style={{ padding: "32px 36px", marginBottom: 32, maxWidth: 600 }}
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+              e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+            }}>
             <p style={{ fontSize: 26, fontWeight: 600, color: C.text, marginBottom: 10, letterSpacing: "-0.02em", fontFamily: FONT_DISPLAY }}>Let&apos;s work together</p>
             <p style={{ fontSize: 15, color: C.textSub, lineHeight: 1.75, marginBottom: 22 }}>
               {cfg.footerBlurb}
@@ -1654,6 +1755,7 @@ export default function Portfolio() {
         <aside className="rail-right" aria-hidden="false">
           <HighlightsRail />
         </aside>
+      </div>
       </div>
     </div>
     </RoleCtx.Provider>
